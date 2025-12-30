@@ -1,0 +1,14 @@
+{
+  "appu": {
+    "password": "$2b$10$GBHXKJp7b6.Xf1Isps0tceGVKW3u9jQmJxjButlDWUAdspBMFojQK",
+    "gmail": "aa@gmail.com"
+  },
+  "unni": {
+    "password": "$2b$10$jjWumeDZCXywpNFBnf4Is.jZcBGduzxiPfIeh7GLkzcpIkwLqfIzW",
+    "gmail": "aa@gmail.com"
+  },
+  "tester": {
+    "password": "$2b$10$P2BH56H23LxIff43R4F/Ju0n2nOI/xniegJRyro.vm8oqLHO3AE0a",
+    "gmail": "aa@gmail.com"
+  }
+}

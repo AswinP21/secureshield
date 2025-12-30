@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - File Sharing Chat</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1c2526; /* Dark grey background */
+            color: #d3d3d3; /* Light grey text */
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background-color: transparent;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .navbar-logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ff6200; /* Orange logo */
+        }
+
+        .navbar-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .navbar-links a {
+            color: #d3d3d3; /* Light grey text */
+            font-size: 16px;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .navbar-links a:hover {
+            color: #ff6200; /* Orange on hover */
+        }
+
+        .container {
+            max-width: 400px;
+            width: 100%;
+            background: #2c2f33; /* Darker grey container */
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            margin: 80px auto 20px; /* Adjusted margin to account for fixed navbar */
+        }
+
+        .website-heading {
+            font-size: 36px; /* Increased size for emoji */
+            text-align: center;
+            margin-bottom: 20px;
+            color: #ff6200; /* Orange color for emoji */
+        }
+
+        h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #ff6200; /* Orange heading */
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .section {
+            margin-bottom: 20px;
+        }
+
+        input {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #444; /* Dark grey border */
+            border-radius: 5px;
+            font-size: 14px;
+            background-color: #35383b; /* Slightly lighter grey input background */
+            color: #d3d3d3; /* Light grey text */
+        }
+
+        input::placeholder {
+            color: #888; /* Medium grey placeholder */
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #ff6200; /* Orange button */
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        button:disabled {
+            background-color: #666; /* Darker grey for disabled */
+            cursor: not-allowed;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #e03e00; /* Darker orange on hover */
+        }
+
+        p {
+            text-align: center;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .error {
+            color: #ff4500; /* Orange for errors */
+            font-size: 13px;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .success {
+            color: #ff6200; /* Orange for success */
+            font-size: 13px;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        a {
+            color: #ff6200; /* Orange links */
+            cursor: pointer;
+            text-decoration: underline;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        a:hover {
+            color: #e03e00; /* Darker orange on hover */
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .navbar-links {
+                gap: 15px;
+            }
+
+            .container {
+                padding: 20px;
+                margin-top: 120px; /* Adjusted for navbar on mobile */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-logo">Secure Share</div>
+        <div class="navbar-links">
+            <a href="#" onclick="showLoginSection()">Home</a>
+            <a href="#" onclick="showLoginSection()">Login</a>
+            <a href="#" onclick="showRegisterSection()">Register</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="website-heading">🔒</div>
+
+        <div class="section" id="loginSection">
+            <h3>Login</h3>
+            <input type="text" id="loginUsername" placeholder="Username" required>
+            <input type="password" id="loginPassword" placeholder="Password" required>
+            <button id="loginButton" onclick="login()">Login</button>
+            <p id="loginMessage" class="error"></p>
+            <p>Don't have an account? <a onclick="showRegisterSection()">Register</a></p>
+            <p><a onclick="showForgotPassword()">Forgot Password?</a></p>
+        </div>
+
+        <div class="section" id="registerSection" style="display: none;">
+            <h3>Register</h3>
+            <input type="text" id="regUsername" placeholder="Username" required>
+            <input type="password" id="regPassword" placeholder="Password (min 8 chars)" required>
+            <input type="password" id="regConfirmPassword" placeholder="Confirm Password" required>
+            <input type="email" id="regGmail" placeholder="Gmail" required>
+            <button id="regButton" onclick="register()">Register</button>
+            <p id="regMessage" class="error"></p>
+            <p><a onclick="showLoginSection()">Back to Login</a></p>
+        </div>
+
+        <div class="section" id="otpSection" style="display: none;">
+            <h3>Verify OTP</h3>
+            <input type="text" id="otpInput" placeholder="Enter OTP" required>
+            <button onclick="verifyOTP()">Verify OTP</button>
+            <p id="otpMessage" class="error"></p>
+            <p><a onclick="showLoginSection()">Back to Login</a></p>
+        </div>
+
+        <div class="section" id="forgotPasswordSection" style="display: none;">
+            <h3>Forgot Password</h3>
+            <input type="text" id="forgotUsername" placeholder="Username" required>
+            <button onclick="forgotPassword()">Send OTP</button>
+            <p id="forgotMessage" class="error"></p>
+            <p><a onclick="showLoginSection()">Back to Login</a></p>
+        </div>
+
+        <div class="section" id="resetOtpSection" style="display: none;">
+            <h3>Verify OTP</h3>
+            <input type="text" id="resetOtpInput" placeholder="Enter OTP" required>
+            <button onclick="verifyResetOTP()">Verify OTP</button>
+            <p id="resetOtpMessage" class="error"></p>
+            <p><a onclick="showLoginSection()">Back to Login</a></p>
+        </div>
+
+        <div class="section" id="resetPasswordSection" style="display: none;">
+            <h3>Reset Password</h3>
+            <input type="password" id="newPassword" placeholder="New Password (min 8 chars)" required>
+            <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+            <button onclick="resetPassword()">Reset Password</button>
+            <p id="resetMessage" class="error"></p>
+            <p><a onclick="showLoginSection()">Back to Login</a></p>
+        </div>
+    </div>
+
+    <script>
+        let currentUsername = '';
+
+        // Check if already logged in
+        if (localStorage.getItem('username')) {
+            window.location.href = '/chatroom';
+        }
+
+        // Show login section by default
+        showLoginSection();
+
+        async function register() {
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value.trim();
+            const confirmPassword = document.getElementById('regConfirmPassword').value.trim();
+            const gmail = document.getElementById('regGmail').value.trim();
+            const regButton = document.getElementById('regButton');
+            const regMessage = document.getElementById('regMessage');
+
+            if (!username || !password || !confirmPassword || !gmail) {
+                regMessage.textContent = 'Please fill in all fields.';
+                return;
+            }
+            if (password.length < 8) {
+                regMessage.textContent = 'Password must be at least 8 characters.';
+                return;
+            }
+            if (password !== confirmPassword) {
+                regMessage.textContent = 'Passwords do not match.';
+                return;
+            }
+
+            regButton.disabled = true;
+            regMessage.textContent = 'Generating OTP...';
+
+            try {
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, gmail })
+                });
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Server error: ${response.status} - ${errorText}`);
+                }
+                const data = await response.json();
+
+                regMessage.textContent = data.message;
+                regMessage.className = data.message.includes('OTP generated') ? 'success' : 'error';
+                if (data.message.includes('OTP generated')) {
+                    currentUsername = username;
+                    showOtpSection();
+                }
+            } catch (err) {
+                console.error('Registration error:', err);
+                regMessage.textContent = err.message || 'Network error. Please try again.';
+                regMessage.className = 'error';
+            } finally {
+                regButton.disabled = false;
+            }
+        }
+
+        async function verifyOTP() {
+            const otp = document.getElementById('otpInput').value.trim();
+            const otpMessage = document.getElementById('otpMessage');
+
+            if (!otp) {
+                otpMessage.textContent = 'Please enter the OTP.';
+                return;
+            }
+
+            try {
+                const response = await fetch('/verify-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: currentUsername, otp })
+                });
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Server error: ${response.status} - ${errorText}`);
+                }
+                const data = await response.json();
+
+                otpMessage.textContent = data.message;
+                otpMessage.className = data.message === 'Registration successful' ? 'success' : 'error';
+                if (data.message === 'Registration successful') {
+                    setTimeout(() => showLoginSection(), 1000);
+                }
+            } catch (err) {
+                console.error('OTP verification error:', err);
+                otpMessage.textContent = err.message || 'Network error. Please try again.';
+                otpMessage.className = 'error';
+            }
+        }
+
+        async function login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            const loginButton = document.getElementById('loginButton');
+            const loginMessage = document.getElementById('loginMessage');
+
+            if (!username || !password) {
+                loginMessage.textContent = 'Please fill in all fields.';
+                return;
+            }
+
+            loginButton.disabled = true;
+            loginMessage.textContent = 'Logging in...';
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Server error: ${response.status} - ${errorText}`);
+                }
+                const data = await response.json();
+
+                if (data.success) {
+                    localStorage.setItem('username', username);
+                    window.location.href = '/chatroom';
+                } else {
+                    loginMessage.textContent = data.message;
+                    loginMessage.className = 'error';
+                }
+            } catch (err) {
+                console.error('Login error:', err);
+                loginMessage.textContent = err.message || 'Network error. Please try again.';
+                loginMessage.className = 'error';
+            } finally {
+                loginButton.disabled = false;
+            }
+        }
+
+        async function forgotPassword() {
+            const username = document.getElementById('forgotUsername').value.trim();
+            const forgotMessage = document.getElementById('forgotMessage');
+
+            if (!username) {
+                forgotMessage.textContent = 'Please enter your username.';
+                return;
+            }
+
+            try {
+                const response = await fetch('/forgot-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username })
+                });
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Server error: ${response.status} - ${errorText}`);
+                }
+                const data = await response.json();
+
+                forgotMessage.textContent = data.message;
+                forgotMessage.className = data.message.includes('OTP generated') ? 'success' : 'error';
+                if (data.message.includes('OTP generated')) {
+                    currentUsername = username;
+                    showResetOtpSection();
+                }
+            } catch (err) {
+                console.error('Forgot password error:', err);
+                forgotMessage.textContent = err.message || 'Network error. Please try again.';
+                forgotMessage.className = 'error';
+            }
+        }
+
+        async function verifyResetOTP() {
+            const otp = document.getElementById('resetOtpInput').value.trim();
+            const resetOtpMessage = document.getElementById('resetOtpMessage');
+
+            if (!otp) {
+                resetOtpMessage.textContent = 'Please enter the OTP.';
+                return;
+            }
+
+            try {
+                const response = await fetch('/verify-reset-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: currentUsername, otp })
+                });
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Server error: ${response.status} - ${errorText}`);
+                }
+                const data = await response.json();
+
+                resetOtpMessage.textContent = data.message;
+                resetOtpMessage.className = data.message === 'OTP verified. Proceed to reset password.' ? 'success' : 'error';
+                if (data.message === 'OTP verified. Proceed to reset password.') {
+                    showResetPasswordSection();
+                }
+            } catch (err) {
+                console.error('Reset OTP verification error:', err);
+                resetOtpMessage.textContent = err.message || 'Network error. Please try again.';
+                resetOtpMessage.className = 'error';
+            }
+        }
+
+        async function resetPassword() {
+            const newPassword = document.getElementById('newPassword').value.trim();
+            const confirmPassword = document.getElementById('confirmPassword').value.trim();
+            const resetMessage = document.getElementById('resetMessage');
+
+            if (!newPassword || !confirmPassword) {
+                resetMessage.textContent = 'Please fill in both password fields.';
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                resetMessage.textContent = 'Passwords do not match.';
+                return;
+            }
+            if (newPassword.length < 8) {
+                resetMessage.textContent = 'Password must be at least 8 characters.';
+                return;
+            }
+
+            try {
+                const response = await fetch('/reset-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: currentUsername, newPassword, confirmPassword })
+                });
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Server error: ${response.status} - ${errorText}`);
+                }
+                const data = await response.json();
+
+                resetMessage.textContent = data.message;
+                resetMessage.className = data.message.includes('successful') ? 'success' : 'error';
+                if (data.message.includes('successful')) {
+                    setTimeout(() => showLoginSection(), 1000);
+                }
+            } catch (err) {
+                console.error('Reset password error:', err);
+                resetMessage.textContent = err.message || 'Network error. Please try again.';
+                resetMessage.className = 'error';
+            }
+        }
+
+        function showLoginSection() {
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('registerSection').style.display = 'none';
+            document.getElementById('otpSection').style.display = 'none';
+            document.getElementById('forgotPasswordSection').style.display = 'none';
+            document.getElementById('resetOtpSection').style.display = 'none';
+            document.getElementById('resetPasswordSection').style.display = 'none';
+        }
+
+        function showRegisterSection() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('registerSection').style.display = 'block';
+            document.getElementById('otpSection').style.display = 'none';
+            document.getElementById('forgotPasswordSection').style.display = 'none';
+            document.getElementById('resetOtpSection').style.display = 'none';
+            document.getElementById('resetPasswordSection').style.display = 'none';
+        }
+
+        function showOtpSection() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('registerSection').style.display = 'none';
+            document.getElementById('otpSection').style.display = 'block';
+            document.getElementById('forgotPasswordSection').style.display = 'none';
+            document.getElementById('resetOtpSection').style.display = 'none';
+            document.getElementById('resetPasswordSection').style.display = 'none';
+        }
+
+        function showForgotPassword() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('registerSection').style.display = 'none';
+            document.getElementById('otpSection').style.display = 'none';
+            document.getElementById('forgotPasswordSection').style.display = 'block';
+            document.getElementById('resetOtpSection').style.display = 'none';
+            document.getElementById('resetPasswordSection').style.display = 'none';
+        }
+
+        function showResetOtpSection() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('registerSection').style.display = 'none';
+            document.getElementById('otpSection').style.display = 'none';
+            document.getElementById('forgotPasswordSection').style.display = 'none';
+            document.getElementById('resetOtpSection').style.display = 'block';
+            document.getElementById('resetPasswordSection').style.display = 'none';
+        }
+
+        function showResetPasswordSection() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('registerSection').style.display = 'none';
+            document.getElementById('otpSection').style.display = 'none';
+            document.getElementById('forgotPasswordSection').style.display = 'none';
+            document.getElementById('resetOtpSection').style.display = 'none';
+            document.getElementById('resetPasswordSection').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

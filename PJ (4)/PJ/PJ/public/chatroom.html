@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Share</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1c2526;
+            color: #d3d3d3;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #2c2f33;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: #ff6200;
+            text-decoration: none;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav a {
+            color: #d3d3d3;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .nav a:hover {
+            color: #ff6200;
+        }
+
+        .username-display {
+            font-size: 18px;
+            font-weight: 500;
+            color: #b0b0b0;
+        }
+
+        button.logout-btn {
+            padding: 8px 16px;
+            background-color: #ff4500;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        button.logout-btn:hover {
+            background-color: #e03e00;
+        }
+
+        .section {
+            margin-bottom: 50px; /* Increased from 30px to 50px */
+        }
+
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"],
+        input[type="file"] {
+            padding: 10px;
+            border: 1px solid #444;
+            border-radius: 5px;
+            font-size: 14px;
+            flex: 1;
+            min-width: 200px;
+            background-color: #35383b;
+            color: #d3d3d3;
+        }
+
+        input[type="text"]::placeholder {
+            color: #888;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #ff6200;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #e03e00;
+        }
+
+        ul {
+            list-style-type: none;
+            padding: 0;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #444;
+            border-radius: 5px;
+            background-color: #35383b;
+        }
+
+        ul li {
+            padding: 12px 15px;
+            border-bottom: 1px solid #444;
+            font-size: 14px;
+            color: #d3d3d3;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        ul li:last-child {
+            border-bottom: none;
+        }
+
+        img, video, embed {
+            max-width: 200px;
+            border-radius: 5px;
+            margin-top: 5px;
+        }
+
+        a.download-btn {
+            padding: 6px 12px;
+            background-color: #ff6200;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 13px;
+            transition: background-color 0.3s;
+        }
+
+        a.download-btn:hover {
+            background-color: #e03e00;
+        }
+
+        .message-error {
+            color: #ff4500;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            input[type="text"],
+            input[type="file"] {
+                min-width: 100%;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .nav {
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="/" class="logo">Secure Share</a>
+            <div class="nav">
+                <span class="username-display">Welcome, <span id="username"></span>!</span>
+                <a href="/dashboard">Dashboard</a>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <h4>✉️ Send a Message or File</h4>
+            <div class="input-group">
+                <input id="recipient" type="text" placeholder="Recipient Username(s) (e.g., user1,user2)" autocomplete="off" />
+                <input id="inputMessage" type="text" placeholder="Type a message (optional)..." autocomplete="off" />
+                <input type="file" id="fileInput" accept="image/png,application/pdf,video/*">
+                <button id="sendButton">Send</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <h4>📤 Sent Messages</h4>
+            <ul id="sentMessages"></ul>
+        </div>
+
+        <div class="section">
+            <h4>📥 Received Messages</h4>
+            <ul id="receivedMessages"></ul>
+        </div>
+
+        <div class="section">
+            <h4>📁 Pending File Requests</h4>
+            <ul id="receivedFiles"></ul>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const inputMessage = document.getElementById('inputMessage');
+        const recipientInput = document.getElementById('recipient');
+        const fileInput = document.getElementById('fileInput');
+        const sendButton = document.getElementById('sendButton');
+        const sentMessages = document.getElementById('sentMessages');
+        const receivedMessages = document.getElementById('receivedMessages');
+        const receivedFiles = document.getElementById('receivedFiles');
+        let fileParts = {};
+
+        const username = localStorage.getItem("username");
+        if (!username) {
+            window.location.href = "/login";
+        } else {
+            document.getElementById("username").textContent = username;
+            socket.emit('join', username);
+        }
+
+        function logout() {
+            localStorage.removeItem("username");
+            window.location.href = "/login";
+        }
+
+        sendButton.addEventListener("click", () => {
+            const msg = inputMessage.value.trim();
+            const recipient = recipientInput.value.trim();
+            const file = fileInput.files[0];
+
+            if (!recipient) {
+                alert("Please specify at least one recipient (e.g., user1,user2).");
+                return;
+            }
+            if (!msg && !file) {
+                alert("Please enter a message or select a file.");
+                return;
+            }
+
+            const data = { message: msg, recipient };
+            if (file) {
+                const fileType = file.type.split('/')[1] || file.name.split('.').pop().toLowerCase();
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    data.fileBase64 = e.target.result;
+                    data.fileType = fileType;
+                    socket.emit("chat message", data);
+                    inputMessage.value = "";
+                    fileInput.value = "";
+                    recipientInput.value = "";
+                };
+                reader.readAsDataURL(file);
+            } else {
+                socket.emit("chat message", data);
+                inputMessage.value = "";
+                recipientInput.value = "";
+            }
+        });
+
+        socket.on('sentMessage', ({ sender, message, recipients }) => {
+            const li = document.createElement("li");
+            li.textContent = `To ${recipients}: ${message}`;
+            sentMessages.appendChild(li);
+        });
+
+        socket.on('sentFile', ({ fileId, sender, message, fileType, recipients }) => {
+            const li = document.createElement("li");
+            li.textContent = `To ${recipients}: ${message} (File: ${fileType})`;
+            sentMessages.appendChild(li);
+        });
+
+        socket.on('message', ({ sender, message }) => {
+            const li = document.createElement("li");
+            li.textContent = `${sender}: ${message}`;
+            receivedMessages.appendChild(li);
+        });
+
+        socket.on('filePart', (part) => {
+            fileParts[part.partId] = part.data;
+            if (Object.keys(fileParts).length === part.totalParts) {
+                const rawBase64 = fileParts['FULL'];
+                const li = document.createElement("li");
+                li.textContent = part.message;
+
+                let mediaElement;
+                let mimeType;
+                if (part.fileType === 'png') {
+                    mimeType = 'image/png';
+                    mediaElement = document.createElement("img");
+                } else if (part.fileType === 'pdf') {
+                    mimeType = 'application/pdf';
+                    mediaElement = document.createElement("embed");
+                    mediaElement.width = '200';
+                    mediaElement.height = '300';
+                } else if (part.fileType === 'mp4' || part.fileType === 'webm' || part.fileType === 'ogg') {
+                    mimeType = `video/${part.fileType}`;
+                    mediaElement = document.createElement("video");
+                    mediaElement.controls = true;
+                } else {
+                    li.textContent += ' (Error: Unsupported file type)';
+                }
+
+                if (mediaElement) {
+                    const dataUri = `data:${mimeType};base64,${rawBase64}`;
+                    mediaElement.src = dataUri;
+                    li.appendChild(mediaElement);
+
+                    const downloadLink = document.createElement("a");
+                    downloadLink.href = dataUri;
+                    downloadLink.download = `${part.fileType}_${part.fileId || Date.now()}.${part.fileType}`;
+                    downloadLink.textContent = "Download";
+                    downloadLink.className = "download-btn";
+                    li.appendChild(downloadLink);
+                }
+
+                receivedMessages.appendChild(li);
+                fileParts = {};
+            }
+        });
+
+        socket.on('fileRequest', ({ fileId, sender, message, parts, fileType }) => {
+            const li = document.createElement("li");
+            li.textContent = `File from ${sender}: ${message}`;
+            const acceptButton = document.createElement("button");
+            acceptButton.textContent = "Accept";
+            acceptButton.onclick = () => {
+                socket.emit('acceptFile', { fileId, parts, message, fileType });
+                li.remove();
+            };
+            const rejectButton = document.createElement("button");
+            rejectButton.textContent = "Reject";
+            rejectButton.onclick = () => {
+                socket.emit('rejectFile', { fileId });
+                li.remove();
+            };
+            li.appendChild(acceptButton);
+            li.appendChild(rejectButton);
+            receivedFiles.appendChild(li);
+        });
+
+        socket.on('fileStatus', ({ fileId, status, message }) => {
+            const li = document.createElement("li");
+            li.textContent = message || `File ${fileId} was ${status}`;
+            if (status === 'sent' || status === 'pending') {
+                sentMessages.appendChild(li);
+            } else {
+                receivedMessages.appendChild(li);
+            }
+        });
+
+        socket.on('error', (msg) => {
+            const li = document.createElement("li");
+            li.className = "message-error";
+            li.textContent = `Error: ${msg}`;
+            sentMessages.appendChild(li);
+        });
+
+        inputMessage.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendButton.click();
+        });
+    </script>
+</body>
+</html>
